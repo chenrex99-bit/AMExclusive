@@ -156,7 +156,7 @@ std::wstring Win32Error(DWORD error) {
             nullptr);
     }
     std::wstring message = length != 0 ? std::wstring(buffer, length)
-                                       : Localized(L"未知 Win32 错误", L"Unknown Win32 error");
+                                       : Localized(L"未知的 Win32 錯誤", L"Unknown Win32 error");
     if (buffer != nullptr) {
         LocalFree(buffer);
     }
@@ -246,7 +246,7 @@ std::wstring DecodeCapturedOutput(const std::string& bytes) {
     }
     decoded = DecodeBytes(bytes, GetOEMCP(), 0);
     return decoded.empty()
-               ? Localized(L"(无法解码 PowerShell 输出)", L"(Unable to decode PowerShell output)")
+               ? Localized(L"(無法解碼 PowerShell 輸出)", L"(Unable to decode PowerShell output)")
                : decoded;
 }
 
@@ -254,24 +254,24 @@ bool CreateUniqueTempDirectory(fs::path& directory, std::wstring& error) {
     wchar_t tempPath[MAX_PATH] = {};
     const DWORD pathLength = GetTempPathW(static_cast<DWORD>(std::size(tempPath)), tempPath);
     if (pathLength == 0 || pathLength >= std::size(tempPath)) {
-        error = Localized(L"无法取得 Windows 临时目录: ", L"Unable to get the Windows temporary directory: ") +
+        error = Localized(L"無法取得 Windows 暫存目錄: ", L"Unable to get the Windows temporary directory: ") +
                 Win32Error(GetLastError());
         return false;
     }
 
     wchar_t uniquePath[MAX_PATH] = {};
     if (GetTempFileNameW(tempPath, L"AMM", 0, uniquePath) == 0) {
-        error = Localized(L"无法创建唯一临时路径: ", L"Unable to create a unique temporary path: ") +
+        error = Localized(L"無法建立唯一暫存路徑: ", L"Unable to create a unique temporary path: ") +
                 Win32Error(GetLastError());
         return false;
     }
     if (!DeleteFileW(uniquePath)) {
-        error = Localized(L"无法准备临时目录: ", L"Unable to prepare the temporary directory: ") +
+        error = Localized(L"無法準備暫存目錄: ", L"Unable to prepare the temporary directory: ") +
                 Win32Error(GetLastError());
         return false;
     }
     if (!CreateDirectoryW(uniquePath, nullptr)) {
-        error = Localized(L"无法创建临时目录: ", L"Unable to create the temporary directory: ") +
+        error = Localized(L"無法建立暫存目錄: ", L"Unable to create the temporary directory: ") +
                 Win32Error(GetLastError());
         return false;
     }
@@ -295,7 +295,7 @@ bool ExtractResource(const ResourceSpec& resource,
         MAKEINTRESOURCEW(resource.id),
         RT_RCDATA);
     if (resourceHandle == nullptr) {
-        error = Localized(L"找不到嵌入资源 ", L"Embedded resource not found: ") +
+        error = Localized(L"找不到內嵌資源 ", L"Embedded resource not found: ") +
                 std::wstring(resource.fileName) + L": " + Win32Error(GetLastError());
         return false;
     }
@@ -304,7 +304,7 @@ bool ExtractResource(const ResourceSpec& resource,
     const DWORD size = SizeofResource(nullptr, resourceHandle);
     const void* data = loaded != nullptr ? LockResource(loaded) : nullptr;
     if (loaded == nullptr || data == nullptr || size == 0) {
-        error = Localized(L"无法读取嵌入资源 ", L"Unable to read embedded resource: ") +
+        error = Localized(L"無法讀取內嵌資源 ", L"Unable to read embedded resource: ") +
                 std::wstring(resource.fileName);
         return false;
     }
@@ -312,14 +312,14 @@ bool ExtractResource(const ResourceSpec& resource,
     const fs::path destination = directory / resource.fileName;
     std::ofstream output(destination, std::ios::binary | std::ios::trunc);
     if (!output) {
-        error = Localized(L"无法写出临时文件 ", L"Unable to write temporary file: ") +
+        error = Localized(L"無法寫入暫存檔案 ", L"Unable to write temporary file: ") +
                 destination.wstring();
         return false;
     }
     output.write(static_cast<const char*>(data), static_cast<std::streamsize>(size));
     output.close();
     if (!output || fs::file_size(destination) != size) {
-        error = Localized(L"嵌入资源写出不完整 ", L"Embedded resource was not written completely: ") +
+        error = Localized(L"內嵌資源寫入不完整 ", L"Embedded resource was not written completely: ") +
                 destination.wstring();
         return false;
     }
@@ -374,50 +374,50 @@ std::wstring GetPowerShellPath() {
 
 std::wstring StatusText(Operation operation, std::string_view token) {
     if (token == "extract_resources") {
-        return Localized(L"正在提取自包含安装资源", L"Extracting self-contained installer resources");
+        return Localized(L"正在擷取獨立安裝資源", L"Extracting self-contained installer resources");
     }
     if (token == "launch_script") {
         return operation == Operation::Install
-                   ? Localized(L"正在启动安装事务", L"Starting the installation transaction")
-                   : Localized(L"正在启动卸载事务", L"Starting the uninstall transaction");
+                   ? Localized(L"正在啟動安裝作業", L"Starting the installation transaction")
+                   : Localized(L"正在啟動解除安裝作業", L"Starting the uninstall transaction");
     }
     if (token == "validate") {
-        return Localized(L"正在校验 Apple Music 与发布内容", L"Validating Apple Music and the release payload");
+        return Localized(L"正在驗證 Apple Music 與發布內容", L"Validating Apple Music and the release payload");
     }
     if (token == "validated") {
-        return Localized(L"校验通过，准备更新运行环境", L"Validation passed; preparing the runtime update");
+        return Localized(L"驗證通過，準備更新執行環境", L"Validation passed; preparing the runtime update");
     }
     if (token == "stop_runtime") {
-        return Localized(L"正在停止 Apple Music 运行时以释放模块", L"Stopping the Apple Music runtime to release loaded modules");
+        return Localized(L"正在停止 Apple Music 執行環境以釋放模組", L"Stopping the Apple Music runtime to release loaded modules");
     }
     if (token == "secure_install") {
-        return Localized(L"正在设置安装目录权限", L"Securing the installation directory");
+        return Localized(L"正在設定安裝目錄權限", L"Securing the installation directory");
     }
     if (token == "copy_payload") {
-        return Localized(L"正在复制自包含运行时文件", L"Copying self-contained runtime files");
+        return Localized(L"正在複製獨立執行環境檔案", L"Copying self-contained runtime files");
     }
     if (token == "write_manifest") {
-        return Localized(L"正在写入安装清单", L"Writing the installation manifest");
+        return Localized(L"正在寫入安裝清單", L"Writing the installation manifest");
     }
     if (token == "register_companion") {
-        return Localized(L"正在注册 Apple Music 伴生任务", L"Registering the Apple Music companion task");
+        return Localized(L"正在登錄 Apple Music 伴生工作", L"Registering the Apple Music companion task");
     }
     if (token == "remove_registration") {
-        return Localized(L"正在清理计划任务与卸载项", L"Removing scheduled-task and uninstall registrations");
+        return Localized(L"正在清理排程工作與解除安裝項目", L"Removing scheduled-task and uninstall registrations");
     }
     if (token == "remove_directory") {
-        return Localized(L"正在删除安装目录", L"Removing the installation directory");
+        return Localized(L"正在移除安裝目錄", L"Removing the installation directory");
     }
     if (token == "restart_apple_music") {
-        return Localized(L"正在按原状态重新启动 Apple Music", L"Restoring the previous Apple Music running state");
+        return Localized(L"正在依原始狀態重新啟動 Apple Music", L"Restoring the previous Apple Music running state");
     }
     if (token == "verify_result") {
-        return Localized(L"正在核验安装文件与注册信息", L"Verifying installed files and registrations");
+        return Localized(L"正在核驗安裝檔案與登錄資訊", L"Verifying installed files and registrations");
     }
     if (token == "complete") {
         return operation == Operation::Install
-                   ? Localized(L"安装/升级完成", L"Installation/upgrade complete")
-                   : Localized(L"卸载完成", L"Uninstall complete");
+                   ? Localized(L"安裝/升級完成", L"Installation/upgrade complete")
+                   : Localized(L"解除安裝完成", L"Uninstall complete");
     }
     return DecodeBytes(std::string(token), CP_UTF8, MB_ERR_INVALID_CHARS);
 }
@@ -505,12 +505,12 @@ ProcessResult RunPowerShell(Operation operation, const fs::path& directory) {
     if (!CreatePipe(&readHandle, &writeHandle, &securityAttributes, 0)) {
         const std::wstring error = Win32Error(GetLastError());
         result.output = EncodeUtf8(
-            Localized(L"无法创建 PowerShell 输出管道: ", L"Unable to create the PowerShell output pipe: ") +
+            Localized(L"無法建立 PowerShell 輸出管線: ", L"Unable to create the PowerShell output pipe: ") +
             error);
         return result;
     }
     if (!SetHandleInformation(readHandle, HANDLE_FLAG_INHERIT, 0)) {
-        result.output = EncodeUtf8(Localized(L"无法配置 PowerShell 输出管道。",
+        result.output = EncodeUtf8(Localized(L"無法設定 PowerShell 輸出管線。",
                                              L"Unable to configure PowerShell output pipe."));
         CloseHandle(readHandle);
         CloseHandle(writeHandle);
@@ -526,7 +526,7 @@ ProcessResult RunPowerShell(Operation operation, const fs::path& directory) {
         command += L" -SourceDirectory " + QuoteArgument(directory.wstring());
     }
     command += L" -EmitProgress";
-    command += UseChineseUi() ? L" -Language zh-CN" : L" -Language en-US";
+    command += UseChineseUi() ? L" -Language zh-TW" : L" -Language en-US";
     std::vector<wchar_t> commandLine(command.begin(), command.end());
     commandLine.push_back(L'\0');
 
@@ -550,7 +550,7 @@ ProcessResult RunPowerShell(Operation operation, const fs::path& directory) {
         &processInfo);
     CloseHandle(writeHandle);
     if (!created) {
-        result.output = EncodeUtf8(Localized(L"启动 PowerShell 失败。", L"Failed to start PowerShell."));
+        result.output = EncodeUtf8(Localized(L"啟動 PowerShell 失敗。", L"Failed to start PowerShell."));
         CloseHandle(readHandle);
         return result;
     }
@@ -582,11 +582,11 @@ ProcessResult RunPowerShell(Operation operation, const fs::path& directory) {
     if (waited == WAIT_OBJECT_0 && GetExitCodeProcess(processInfo.hProcess, &exitCode) && outputOk) {
         result.exitCode = exitCode;
     } else {
-        result.output += EncodeUtf8(Localized(L"\n无法确认 PowerShell 进程已正常结束。\n",
+        result.output += EncodeUtf8(Localized(L"\n無法確認 PowerShell 處理程序已正常結束。\n",
                                               L"\nUnable to verify PowerShell process completion.\n"));
     }
     if (!result.completed) {
-        result.output += EncodeUtf8(Localized(L"\n脚本未报告操作已通过验证并完成。\n",
+        result.output += EncodeUtf8(Localized(L"\n指令碼未回報作業已通過驗證並完成。\n",
                                               L"\nScript did not report verified completion.\n"));
         if (result.exitCode == 0) result.exitCode = ERROR_INVALID_DATA;
     }
@@ -597,18 +597,18 @@ ProcessResult RunPowerShell(Operation operation, const fs::path& directory) {
 
 void PrintCapturedFailure(const std::string& output) {
     std::wcout << L"\n\n"
-               << Localized(L"---- PowerShell 详细错误输出 ----\n",
+               << Localized(L"---- PowerShell 詳細錯誤輸出 ----\n",
                             L"---- Detailed PowerShell error output ----\n");
     const std::wstring decoded = DecodeCapturedOutput(output);
     std::wcout << decoded;
     if (decoded.empty() || decoded.back() != L'\n') {
         std::wcout << L'\n';
     }
-    std::wcout << Localized(L"---- 错误输出结束 ----\n", L"---- End of error output ----\n");
+    std::wcout << Localized(L"---- 錯誤輸出結束 ----\n", L"---- End of error output ----\n");
 }
 
 void WaitForAnyKey() {
-    std::wcout << L"\n\n" << Localized(L"按任意键退出...", L"Press any key to exit...") << std::flush;
+    std::wcout << L"\n\n" << Localized(L"請按任意鍵結束...", L"Press any key to exit...") << std::flush;
     _getwch();
     std::wcout << L"\n";
 }
@@ -617,18 +617,18 @@ int RunExtractTest() {
     fs::path directory;
     std::wstring error;
     if (!CreateUniqueTempDirectory(directory, error)) {
-        std::wcerr << Localized(L"extract-test 失败: ", L"extract-test failed: ") << error << L'\n';
+        std::wcerr << Localized(L"extract-test 失敗: ", L"extract-test failed: ") << error << L'\n';
         return 1;
     }
     const bool extracted = ExtractAllResources(directory, error);
     RemoveTempDirectory(directory);
     if (!extracted) {
-        std::wcerr << Localized(L"extract-test 失败: ", L"extract-test failed: ") << error << L'\n';
+        std::wcerr << Localized(L"extract-test 失敗: ", L"extract-test failed: ") << error << L'\n';
         return 1;
     }
     if (UseChineseUi()) {
-        std::wcout << L"extract-test 通过：已校验并清理 "
-                   << std::size(kResources) << L" 个嵌入资源。\n";
+        std::wcout << L"extract-test 通過：已驗證並清理 "
+                   << std::size(kResources) << L" 個內嵌資源。\n";
     } else {
         std::wcout << L"extract-test passed: verified and cleaned "
                    << std::size(kResources) << L" embedded resources.\n";
@@ -640,18 +640,18 @@ int RunOperation(Operation operation) {
     fs::path directory;
     std::wstring error;
     if (!CreateUniqueTempDirectory(directory, error)) {
-        std::wcerr << Localized(L"准备临时目录失败: ", L"Failed to prepare the temporary directory: ")
+        std::wcerr << Localized(L"準備暫存目錄失敗: ", L"Failed to prepare the temporary directory: ")
                    << error << L'\n';
         return 1;
     }
 
     std::wcout << (operation == Operation::Install
-                       ? Localized(L"正在准备安装/升级...\n", L"Preparing installation/upgrade...\n")
-                       : Localized(L"正在准备卸载...\n", L"Preparing uninstall...\n"));
+                       ? Localized(L"正在準備安裝/升級...\n", L"Preparing installation/upgrade...\n")
+                       : Localized(L"正在準備解除安裝...\n", L"Preparing uninstall...\n"));
     RenderProgress(operation, 2, "extract_resources");
     if (!ExtractAllResources(directory, error)) {
         RemoveTempDirectory(directory);
-        std::wcerr << Localized(L"提取自包含资源失败: ", L"Failed to extract self-contained resources: ")
+        std::wcerr << Localized(L"擷取獨立安裝資源失敗: ", L"Failed to extract self-contained resources: ")
                    << error << L'\n';
         return 1;
     }
@@ -663,29 +663,29 @@ int RunOperation(Operation operation) {
         RenderProgress(operation, 100, "complete");
         std::wcout << L"\n"
                    << (operation == Operation::Install
-                           ? Localized(L"安装/升级成功。", L"Installation/upgrade succeeded.")
-                           : Localized(L"卸载成功。", L"Uninstall succeeded."))
+                           ? Localized(L"安裝/升級成功。", L"Installation/upgrade succeeded.")
+                           : Localized(L"解除安裝成功。", L"Uninstall succeeded."))
                    << L'\n';
         return 0;
     }
 
     std::wcout << L"\n"
                << (result.started
-                       ? Localized(L"操作失败。", L"Operation failed.")
-                       : Localized(L"无法启动安装脚本。", L"Unable to start the installer script."))
-               << Localized(L" 退出码: ", L" Exit code: ") << result.exitCode << L'\n';
+                       ? Localized(L"作業失敗。", L"Operation failed.")
+                       : Localized(L"無法啟動安裝指令碼。", L"Unable to start the installer script."))
+               << Localized(L" 結束代碼: ", L" Exit code: ") << result.exitCode << L'\n';
     PrintCapturedFailure(result.output);
     return result.exitCode == 0 ? 1 : static_cast<int>(result.exitCode);
 }
 
 void PrintMenu() {
     if (UseChineseUi()) {
-        std::wcout << L"\nAMExclusive 安装器\n"
-                   << L"------------------\n"
-                   << L"1. 安装/升级\n"
-                   << L"2. 卸载\n"
-                   << L"0. 退出\n"
-                   << L"请选择: " << std::flush;
+        std::wcout << L"\nAMExclusive 安裝程式\n"
+                   << L"--------------------\n"
+                   << L"1. 安裝/升級\n"
+                   << L"2. 解除安裝\n"
+                   << L"0. 結束\n"
+                   << L"請選擇: " << std::flush;
     } else {
         std::wcout << L"\nAMExclusive Setup\n"
                    << L"-----------------\n"
@@ -713,7 +713,7 @@ int RunMenu() {
             WaitForAnyKey();
             return result;
         }
-        std::wcout << Localized(L"请输入 1、2 或 0。\n", L"Enter 1, 2, or 0.\n");
+        std::wcout << Localized(L"請輸入 1、2 或 0。\n", L"Enter 1, 2, or 0.\n");
     }
 }
 
@@ -721,12 +721,12 @@ void PrintHelp() {
     std::wcout << L"AMExclusive-Setup.exe\n\n";
     if (UseChineseUi()) {
         std::wcout << L"用法:\n"
-                   << L"  AMExclusive-Setup.exe       显示菜单\n"
+                   << L"  AMExclusive-Setup.exe       顯示選單\n"
                    << L"  AMExclusive-Setup.exe --install\n"
                    << L"  AMExclusive-Setup.exe --uninstall\n"
                    << L"  AMExclusive-Setup.exe --extract-test\n"
                    << L"  AMExclusive-Setup.exe --help\n\n"
-                   << L"--extract-test 只验证嵌入资源并清理临时目录，不安装、不卸载，也不启动 Apple Music。\n";
+                   << L"--extract-test 僅驗證內嵌資源並清理暫存目錄，不安裝、不解除安裝，亦不啟動 Apple Music。\n";
     } else {
         std::wcout << L"Usage:\n"
                    << L"  AMExclusive-Setup.exe       Show the menu\n"

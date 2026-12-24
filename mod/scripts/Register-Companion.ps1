@@ -1,10 +1,10 @@
 ﻿[CmdletBinding()]
 param(
     [string]$InstallDirectory = (Join-Path $env:PUBLIC 'AMExclusive'),
-    [ValidateSet('auto', 'zh-CN', 'en-US')][string]$Language = 'auto'
+    [ValidateSet('auto', 'zh-TW', 'zh-CN', 'en-US')][string]$Language = 'auto'
 )
 $ErrorActionPreference = 'Stop'
-$script:ameChinese = $Language -eq 'zh-CN' -or ($Language -eq 'auto' -and
+$script:ameChinese = $Language -in @('zh-TW', 'zh-CN') -or ($Language -eq 'auto' -and
     [Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -eq 'zh')
 function Get-InstallerText([string]$Chinese, [string]$English) {
     if ($script:ameChinese) { return $Chinese }
@@ -13,17 +13,17 @@ function Get-InstallerText([string]$Chinese, [string]$English) {
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 $install = [IO.Path]::GetFullPath($InstallDirectory)
 if ($install -ne [IO.Path]::GetFullPath((Join-Path $env:PUBLIC 'AMExclusive'))) {
-    throw (Get-InstallerText "非预期的伴生程序目录：$install" "Unexpected companion directory: $install")
+    throw (Get-InstallerText "非預期的伴生程式目錄：$install" "Unexpected companion directory: $install")
 }
 $broker = Join-Path $install 'am-exclusive-broker.exe'
-if (-not (Test-Path -LiteralPath $broker)) { throw (Get-InstallerText '缺少伴生程序。' 'Broker is missing.') }
+if (-not (Test-Path -LiteralPath $broker)) { throw (Get-InstallerText '缺少伴生程式。' 'Broker is missing.') }
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $taskName = "AMExclusive-Companion-$sid"
 $service = New-Object -ComObject Schedule.Service
 $service.Connect()
 $folder = $service.GetFolder('\')
 $task = $service.NewTask(0)
-$task.RegistrationInfo.Description = Get-InstallerText '随 Apple Music 启动 AMExclusive。伴生程序绑定到一个 AppleMusic.exe 进程，并随该进程退出。' 'Start AMExclusive with Apple Music. The companion is bound to one AppleMusic.exe PID and exits when that PID exits.'
+$task.RegistrationInfo.Description = Get-InstallerText '隨 Apple Music 啟動 AMExclusive。伴生程式繫結至單一 AppleMusic.exe 處理程序，並隨該處理程序結束。' 'Start AMExclusive with Apple Music. The companion is bound to one AppleMusic.exe PID and exits when that PID exits.'
 $task.Principal.UserId = $sid
 $task.Principal.LogonType = 3
 $task.Principal.RunLevel = 0
@@ -75,7 +75,7 @@ try {
             [Security.Principal.SecurityIdentifier]).Value
     }
 } catch {
-    throw (Get-InstallerText '无法验证伴生计划任务的运行账户。' 'Cannot verify the companion task user identity.')
+    throw (Get-InstallerText '無法驗證伴生排程工作的執行帳戶。' 'Cannot verify the companion task user identity.')
 }
 if (-not $registered.Enabled -or $definition.Actions.Count -ne 1 -or
     $definition.Actions.Item(1).Path -ne $broker -or
@@ -88,7 +88,7 @@ if (-not $registered.Enabled -or $definition.Actions.Count -ne 1 -or
     $definition.Triggers.Count -ne 1 -or $definition.Triggers.Item(1).Type -ne 0 -or
     -not $definition.Triggers.Item(1).Enabled -or
     ([xml]$definition.Triggers.Item(1).Subscription).OuterXml -ne ([xml]$trigger.Subscription).OuterXml) {
-    throw (Get-InstallerText '伴生计划任务验证失败。' 'Companion task verification failed.')
+    throw (Get-InstallerText '伴生排程工作驗證失敗。' 'Companion task verification failed.')
 }
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 if (Test-Path -LiteralPath $runKey) {
@@ -97,7 +97,7 @@ if (Test-Path -LiteralPath $runKey) {
         Remove-ItemProperty -LiteralPath $runKey -Name AMExclusive -ErrorAction Stop
     }
     if ((Get-ItemProperty -LiteralPath $runKey -ErrorAction Stop).PSObject.Properties.Name -contains 'AMExclusive') {
-        throw (Get-InstallerText '无法删除旧版登录自启动项。' 'Could not remove the legacy login autostart entry.')
+        throw (Get-InstallerText '無法移除舊版登入自動啟動項目。' 'Could not remove the legacy login autostart entry.')
     }
 }
 [pscustomobject]@{
@@ -105,7 +105,7 @@ if (Test-Path -LiteralPath $runKey) {
     Enabled = $registered.Enabled
     Command = $broker
     Trigger = 'AppModel-Runtime/Admin 201'
-    Lifetime = Get-InstallerText '严格绑定 AppleMusic.exe 进程' 'Strict AppleMusic.exe PID-bound'
-    MultipleInstances = Get-InstallerText '停止现有实例' 'StopExisting'
+    Lifetime = Get-InstallerText '嚴格繫結 AppleMusic.exe 處理程序' 'Strict AppleMusic.exe PID-bound'
+    MultipleInstances = Get-InstallerText '停止現有執行個體' 'StopExisting'
     LoginAutostartRemoved = $true
 }

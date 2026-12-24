@@ -170,57 +170,57 @@ std::wstring ErrorText(ErrorCategory category) {
     switch (category) {
     case ErrorCategory::UnsupportedLocalInt32:
         return Localized(
-            L"本地 32 位整数音频不受支持；已停止当前播放并清空音频加载",
+            L"不支援本機 32 位元整數音訊；已停止目前播放並清除音訊載入",
             L"Local 32-bit integer audio is unsupported; playback was stopped and the audio load was cleared");
     case ErrorCategory::BitPerfectFormatUnavailable:
         return Localized(
-            L"当前 DAC 不支持此音源所需的任何 bit-perfect 位深组合；已停止当前播放并清空音频加载",
+            L"目前的 DAC 不支援此音源所需的任何 bit-perfect 位元深度組合；已停止目前播放並清除音訊載入",
             L"The DAC supports none of the bit-perfect depth combinations required by this source; playback was stopped and the audio load was cleared");
     case ErrorCategory::ExclusiveFormatUnavailable:
         return Localized(
-            L"尝试兼容格式转换后，仍未找到设备支持的 WASAPI 独占输出格式；已停止当前播放",
+            L"嘗試相容格式轉換後，仍找不到裝置支援的 WASAPI 獨佔輸出格式；已停止目前播放",
             L"No supported WASAPI exclusive format was found after sample-rate and bit-depth conversion; playback was stopped");
     case ErrorCategory::FormatUnsupported:
         return Localized(
-            L"Apple 当前共享渲染格式无法直接用于独占输出；这不代表设备不支持独占",
+            L"Apple 目前的共享算繪格式無法直接用於獨佔輸出；這不代表裝置不支援獨佔模式",
             L"Apple's current render format is not suitable for exclusive output");
     case ErrorCategory::ExclusiveNotAllowed:
-        return Localized(L"当前播放设备未允许应用使用独占模式",
+        return Localized(L"目前的播放裝置未允許應用程式使用獨佔模式",
                          L"Exclusive mode is disabled for the current playback device");
     case ErrorCategory::DeviceInUse:
-        return Localized(L"当前播放设备正被其他程序占用",
+        return Localized(L"目前的播放裝置正被其他程式佔用",
                          L"The current playback device is in use by another app");
     case ErrorCategory::DeviceChanged:
     case ErrorCategory::DeviceInvalidated:
-        return Localized(L"默认播放设备已变化或不可用",
+        return Localized(L"預設播放裝置已變更或無法使用",
                          L"The default playback device changed or is unavailable");
     case ErrorCategory::AudioServiceUnavailable:
-        return Localized(L"Windows 音频服务当前不可用",
+        return Localized(L"Windows 音訊服務目前無法使用",
                          L"The Windows Audio service is currently unavailable");
     case ErrorCategory::Timeout:
         return Localized(
-            L"独占设备已启动，但 Apple Music 未继续提交音频；独占模式仍保持开启，将在下一首歌曲重试",
+            L"獨佔裝置已啟動，但 Apple Music 未繼續傳送音訊；獨佔模式仍保持開啟，將於下一首歌曲重試",
             L"Apple Music stopped sending audio; exclusive mode remains enabled and will retry on the next song");
     case ErrorCategory::EndpointDrainTimeout:
         return Localized(
-            L"等待播放设备完成歌曲尾部播放时超时；请重试歌曲",
+            L"等待播放裝置完成歌曲結尾播放時逾時；請重試歌曲",
             L"Timed out waiting for the playback device to finish the track tail; retry the song");
     case ErrorCategory::BufferSizeNotAligned:
         return Localized(
-            L"声卡驱动拒绝了当前硬件缓冲区；请调整硬件缓冲区后重试",
+            L"音效卡驅動程式拒絕了目前的硬體緩衝區；請調整硬體緩衝區後重試",
             L"The audio driver rejected the current hardware buffer; adjust Hardware buffer and try again");
     case ErrorCategory::ProtocolVersionMismatch:
-        return Localized(L"独占音频组件版本不一致；请修复安装并重启 Apple Music",
+        return Localized(L"獨佔音訊元件版本不一致；請修復安裝並重新啟動 Apple Music",
                          L"Audio component versions do not match; repair installation and restart Apple Music");
     case ErrorCategory::HookLoadFailed:
     case ErrorCategory::BrokerUnavailable:
     case ErrorCategory::PipeUnavailable:
-        return Localized(L"独占音频组件无法启动",
+        return Localized(L"獨佔音訊元件無法啟動",
                          L"The exclusive audio component could not start");
     case ErrorCategory::None:
-        return Localized(L"关闭", L"Off");
+        return Localized(L"關閉", L"Off");
     default:
-        return Localized(L"无法启用独占模式", L"Unable to enable exclusive mode");
+        return Localized(L"無法啟用獨佔模式", L"Unable to enable exclusive mode");
     }
 }
 
@@ -671,10 +671,10 @@ void ApplyStatus(const Controls::ToggleSwitch& toggle) {
     toggle.IsEnabled(!transition);
     std::wstring presentation;
     if (status.state == RuntimeState::Active) {
-        presentation = Localized(L"已启用", L"Enabled");
+        presentation = Localized(L"已啟用", L"Enabled");
         if (status.endpointName[0]) presentation += L" · " + std::wstring(status.endpointName);
     } else if (status.state == RuntimeState::DisablePending) {
-        presentation = Localized(L"正在恢复共享输出…", L"Restoring shared output…");
+        presentation = Localized(L"正在恢復共享輸出…", L"Restoring shared output…");
     } else if (status.enabledIntent && (status.error == ErrorCategory::HookLoadFailed ||
                                       status.error == ErrorCategory::ProtocolVersionMismatch)) {
         // Surface a component failure while preserving the user's intent;
@@ -682,9 +682,9 @@ void ApplyStatus(const Controls::ToggleSwitch& toggle) {
         presentation = ErrorText(status.error);
     } else if (status.state == RuntimeState::Requested ||
                status.state == RuntimeState::WaitingForStream) {
-        presentation = Localized(L"已开启 · 等待播放", L"Enabled · Waiting for playback");
+        presentation = Localized(L"已開啟 · 等待播放", L"Enabled · Waiting for playback");
     } else if (status.enabledIntent) {
-        presentation = Localized(L"正在启用当前默认播放设备…",
+        presentation = Localized(L"正在啟用目前的預設播放裝置…",
                                  L"Enabling the current default playback device…");
     } else {
         presentation = ErrorText(status.error);
@@ -703,13 +703,13 @@ void ApplyOutputFormatStatus(const Controls::Border& card) {
         presentation = status.format;
         const std::wstring_view detail(status.detail);
         if (detail == L"converted")
-            presentation += Localized(L" · 已转换格式", L" · Format converted");
+            presentation += Localized(L" · 已轉換格式", L" · Format converted");
         else if (detail == L"resampled-requantized")
-            presentation += Localized(L" · 已重采样并降低位深", L" · Resampled and bit depth reduced");
+            presentation += Localized(L" · 已重新取樣並降低位元深度", L" · Resampled and bit depth reduced");
         else if (detail == L"requantized")
-            presentation += Localized(L" · 已降低位深", L" · Bit depth reduced");
+            presentation += Localized(L" · 已降低位元深度", L" · Bit depth reduced");
         else if (detail == L"resampled")
-            presentation += Localized(L" · 已重采样", L" · Resampled");
+            presentation += Localized(L" · 已重新取樣", L" · Resampled");
         else presentation += L" · bit-perfect";
     }
     // Read the logical children so the text also updates while the card is collapsed.
@@ -736,7 +736,7 @@ void ApplyResamplingStatus(const Controls::ToggleSwitch& toggle) {
     }
     if (auto statusText = FindStatusText(toggle, L"AMExclusiveResamplingStatus")) {
         const auto text = requested >= 0
-            ? Localized(L"正在保存…", L"Saving…") : std::wstring{};
+            ? Localized(L"正在儲存…", L"Saving…") : std::wstring{};
         statusText.Text(text);
         statusText.Visibility(text.empty() ? Xaml::Visibility::Collapsed : Xaml::Visibility::Visible);
     }
@@ -744,28 +744,28 @@ void ApplyResamplingStatus(const Controls::ToggleSwitch& toggle) {
 }
 
 std::wstring OverrideHelp() {
-    return Localized(L"填写有效位数/容器位数（如 24/32），留空自动选择。下次打开歌曲时生效。",
+    return Localized(L"輸入有效位元數/容器位元數（如 24/32），留空則自動選擇。下次開啟歌曲時生效。",
                      L"Enter valid bits/container bits (e.g. 24/32). Leave blank for automatic selection. Applies when the next song opens.");
 }
 
 std::wstring OverrideResultText(const OverrideAck& ack) {
     if (ack.result == S_OK)
-        return Localized(L"已保存，下次打开歌曲时生效。", L"Saved. Applies when the next song opens.");
+        return Localized(L"已儲存，下次開啟歌曲時生效。", L"Saved. Applies when the next song opens.");
     if (ack.result == AUDCLNT_E_UNSUPPORTED_FORMAT) {
         if (!ack.rate)
-            return Localized(L"未保存，当前设备不支持此独占输出格式。",
+            return Localized(L"未儲存，目前裝置不支援此獨佔輸出格式。",
                              L"Not saved. This device does not support that exclusive format.");
         const auto rate = std::to_wstring(ack.rate);
-        return Localized(L"未保存，当前设备在 " + rate + L" Hz 下不支持此独占输出格式。",
+        return Localized(L"未儲存，目前裝置在 " + rate + L" Hz 下不支援此獨佔輸出格式。",
                          L"Not saved. This device does not support that exclusive format at " + rate + L" Hz.");
     }
     if (ack.result == HRESULT_FROM_WIN32(ERROR_WRITE_FAULT))
-        return Localized(L"保存失败，无法写入设置。", L"Could not write the settings file.");
+        return Localized(L"儲存失敗，無法寫入設定。", L"Could not write the settings file.");
     if (ack.result == HRESULT_FROM_WIN32(ERROR_RETRY))
-        return Localized(L"播放状态已更改，请重新确认。", L"Playback changed. Please apply again.");
+        return Localized(L"播放狀態已變更，請重新確認。", L"Playback changed. Please apply again.");
     if (ack.result == E_PENDING)
-        return Localized(L"未收到保存确认，请重试。", L"Save not confirmed. Please try again.");
-    return Localized(L"未保存，无法检查当前播放设备，请重试。",
+        return Localized(L"未收到儲存確認，請重試。", L"Save not confirmed. Please try again.");
+    return Localized(L"未儲存，無法檢查目前的播放裝置，請重試。",
                      L"Not saved. Could not check the current playback device. Please try again.");
 }
 
@@ -787,9 +787,9 @@ struct OverrideEditor {
         const auto code = ammod::audio::ParseOutputOverride(bits, {text.c_str(), text.size()});
         if (!code) {
             label.Text(bits == 16
-                ? Localized(L"请输入 16/16、16/24、16/32、24/24、24/32、32/32 或留空。",
+                ? Localized(L"請輸入 16/16、16/24、16/32、24/24、24/32、32/32 或留空。",
                             L"Enter 16/16, 16/24, 16/32, 24/24, 24/32, 32/32 or leave blank.")
-                : Localized(L"请输入 24/24、24/32、32/32 或留空。",
+                : Localized(L"請輸入 24/24、24/32、32/32 或留空。",
                             L"Enter 24/24, 24/32, 32/32 or leave blank."));
             return;
         }
@@ -803,14 +803,14 @@ struct OverrideEditor {
             g_overrideAcks[bits == 16 ? 0 : 1] = OverrideAck{request};
         }
         if (!TrySendConnectedMessage(message)) {
-            label.Text(Localized(L"未连接到独占音频组件，请重试。",
+            label.Text(Localized(L"未連線至獨佔音訊元件，請重試。",
                                  L"Audio service disconnected. Please try again."));
             return;
         }
         deadline = GetTickCount64() + 8000;
         box.IsEnabled(false);
         button.IsEnabled(false);
-        label.Text(Localized(L"正在保存…", L"Saving…"));
+        label.Text(Localized(L"正在儲存…", L"Saving…"));
     }
 
     void Refresh() {
@@ -1789,7 +1789,7 @@ Controls::Border CreateInputCard(const Controls::Border& card, const wchar_t* na
 Controls::Border CreateOutputOverrideCard(const Controls::Border& card,
     const std::vector<Controls::TextBlock>& nativeText, std::uint16_t bits) {
     const auto name = std::to_wstring(bits) +
-        Localized(L"bit 歌曲输出位深覆写", L"-bit song output depth override");
+        Localized(L"bit 歌曲輸出位元深度覆寫", L"-bit song output depth override");
     Controls::TextBlock title;
     title.Text(name);
     title.TextWrapping(Xaml::TextWrapping::Wrap);
@@ -1808,11 +1808,11 @@ Controls::Border CreateOutputOverrideCard(const Controls::Border& card,
     input.Width(96.0);
     input.TextAlignment(Xaml::TextAlignment::Right);
     input.VerticalAlignment(Xaml::VerticalAlignment::Center);
-    input.PlaceholderText(Localized(L"自动", L"Auto"));
+    input.PlaceholderText(Localized(L"自動", L"Auto"));
     Automation::AutomationProperties::SetName(input, name);
     Automation::AutomationProperties::SetHelpText(input, OverrideHelp());
     Controls::Button apply;
-    apply.Content(box_value(Localized(L"确定", L"Apply")));
+    apply.Content(box_value(Localized(L"確定", L"Apply")));
     apply.MinWidth(72.0);
     apply.VerticalAlignment(Xaml::VerticalAlignment::Center);
     auto editor = std::make_shared<OverrideEditor>();
@@ -1849,11 +1849,11 @@ std::pair<Controls::Border, Controls::ToggleSwitch> CreateResamplingCard(
     const std::vector<Controls::TextBlock>& nativeText) {
     Controls::TextBlock resamplingTitle;
     resamplingTitle.Text(Localized(
-        L"设备不支持原规格时允许兼容格式转换", L"Allow compatible format conversion for unsupported formats"));
+        L"裝置不支援原始規格時允許相容格式轉換", L"Allow compatible format conversion for unsupported formats"));
     resamplingTitle.TextWrapping(Xaml::TextWrapping::Wrap);
     Controls::TextBlock resamplingDescription;
     resamplingDescription.Text(Localized(
-        L"优先保留原始规格；按设备支持情况升／降采样、转换位深或使用浮点格式，保持独占输出与音质锁定。降低位深使用抖动处理。下次打开歌曲时生效；关闭时要求 bit-perfect 格式。",
+        L"優先保留原始規格；依裝置支援情況升／降取樣、轉換位元深度或使用浮點格式，維持獨佔輸出與音質鎖定。降低位元深度會使用抖動處理。下次開啟歌曲時生效；關閉時則要求 bit-perfect 格式。",
         L"Prefer the original format; allow up/downsampling, bit-depth conversion or float output as needed. Keeps exclusive output and quality lock, with dither for bit-depth reduction. Applies when the next song opens; off requires a bit-perfect format."));
     resamplingDescription.TextWrapping(Xaml::TextWrapping::Wrap);
     Controls::TextBlock resamplingStatus;
@@ -1918,7 +1918,7 @@ std::pair<Controls::Border, Controls::ToggleSwitch> CreateResamplingCard(
 Controls::Border CreateOutputFormatCard(
     const Controls::Border& card, const std::vector<Controls::TextBlock>& nativeText) {
     Controls::TextBlock formatTitle;
-    formatTitle.Text(Localized(L"音频规格", L"Audio format"));
+    formatTitle.Text(Localized(L"音訊規格", L"Audio format"));
     formatTitle.TextWrapping(Xaml::TextWrapping::Wrap);
     Controls::TextBlock formatText;
     formatText.Name(L"AMExclusiveOutputFormat");
@@ -2000,10 +2000,10 @@ bool AttachOrRefreshToggle(const Xaml::DependencyObject& page) {
             Log(L"Exclusive mode ToggleSwitch native style reference unavailable");
         }
         Automation::AutomationProperties::SetName(
-            toggle, Localized(L"独占模式", L"Exclusive mode"));
+            toggle, Localized(L"獨佔模式", L"Exclusive mode"));
         Automation::AutomationProperties::SetHelpText(
             toggle,
-            Localized(L"尝试在当前默认播放设备上启用 WASAPI 独占输出",
+            Localized(L"嘗試在目前的預設播放裝置上啟用 WASAPI 獨佔輸出",
                       L"Try to use WASAPI exclusive output on the current default playback device"));
         toggle.Toggled([](winrt::Windows::Foundation::IInspectable const& sender,
                           Xaml::RoutedEventArgs const&) {
@@ -2036,7 +2036,7 @@ bool AttachOrRefreshToggle(const Xaml::DependencyObject& page) {
                 control.IsOn(false);
                 control.IsEnabled(true);
                 if (auto statusText = FindStatusText(control)) {
-                    statusText.Text(Localized(L"独占音频组件无法启动",
+                    statusText.Text(Localized(L"獨佔音訊元件無法啟動",
                                               L"The exclusive audio component could not start"));
                 }
                 g_suppressToggle.store(false);
@@ -2051,10 +2051,10 @@ bool AttachOrRefreshToggle(const Xaml::DependencyObject& page) {
           }
         });
         Controls::TextBlock title;
-        title.Text(Localized(L"独占模式", L"Exclusive mode"));
+        title.Text(Localized(L"獨佔模式", L"Exclusive mode"));
         Controls::TextBlock description;
         description.Text(Localized(
-            L"对当前默认播放设备使用 WASAPI 独占输出。",
+            L"對目前的預設播放裝置使用 WASAPI 獨佔輸出。",
             L"Use WASAPI exclusive output on the current default playback device."));
         description.TextWrapping(Xaml::TextWrapping::Wrap);
         Controls::TextBlock statusText;
@@ -2209,10 +2209,10 @@ bool AttachOrRefreshToggle(const Xaml::DependencyObject& page) {
         }
 
         Controls::TextBlock bufferTitle;
-        bufferTitle.Text(Localized(L"硬件缓冲区", L"Hardware buffer"));
+        bufferTitle.Text(Localized(L"硬體緩衝區", L"Hardware buffer"));
         Controls::TextBlock bufferDescription;
         bufferDescription.Text(Localized(
-            L"设置 WASAPI 独占输出的硬件缓冲时长（毫秒）。",
+            L"設定 WASAPI 獨佔輸出的硬體緩衝時間（毫秒）。",
             L"Set the WASAPI exclusive hardware buffer duration in milliseconds."));
         bufferDescription.TextWrapping(Xaml::TextWrapping::Wrap);
         if (!nativeText.empty()) bufferTitle.Style(nativeText[0].Style());
@@ -2235,16 +2235,16 @@ bool AttachOrRefreshToggle(const Xaml::DependencyObject& page) {
             }
         });
         Automation::AutomationProperties::SetName(
-            bufferInput, Localized(L"硬件缓冲区（毫秒）", L"Hardware buffer in milliseconds"));
+            bufferInput, Localized(L"硬體緩衝區（毫秒）", L"Hardware buffer in milliseconds"));
         Automation::AutomationProperties::SetHelpText(
-            bufferInput, Localized(L"请输入 1 到 100 之间的整数",
+            bufferInput, Localized(L"請輸入 1 到 100 之間的整數",
                                    L"Enter an integer from 1 through 100"));
         Controls::Button bufferApply;
-        bufferApply.Content(box_value(Localized(L"确定", L"Apply")));
+        bufferApply.Content(box_value(Localized(L"確定", L"Apply")));
         bufferApply.MinWidth(72.0);
         bufferApply.VerticalAlignment(Xaml::VerticalAlignment::Center);
         Automation::AutomationProperties::SetName(
-            bufferApply, Localized(L"应用硬件缓冲区", L"Apply hardware buffer"));
+            bufferApply, Localized(L"套用硬體緩衝區", L"Apply hardware buffer"));
         bufferApply.Click([weakInput = winrt::make_weak(bufferInput)](auto&&, auto&&) {
             try {
                 if (auto input = weakInput.get()) CommitHardwareBuffer(input);

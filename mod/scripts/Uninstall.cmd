@@ -44,11 +44,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%AME_SRC%Uninstall-Mod.
 set "rc=%ERRORLEVEL%"
 echo.
 if "%rc%"=="0" (
-  echo 卸载成功。 / Uninstall completed successfully.
-  echo 伴生任务、旧版自启动项、应用注册项、日志和安装目录已删除。
+  echo 解除安裝成功。 / Uninstall completed successfully.
+  echo 伴生工作、舊版自動啟動項目、應用程式登錄項目、記錄檔與安裝目錄皆已移除。
   echo The scheduled companion, compatibility Run entry, Apps entry, logs, and install directory were removed.
 ) else (
-  echo 卸载失败，退出码 / Uninstall failed with exit code: %rc%.
+  echo 解除安裝失敗，結束代碼 / Uninstall failed with exit code: %rc%.
 )
 echo.
 pause
