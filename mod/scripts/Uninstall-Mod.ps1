@@ -2,11 +2,11 @@
 param(
     [switch]$NoRestart,
     [switch]$EmitProgress,
-    [ValidateSet('auto', 'zh-CN', 'en-US')][string]$Language = 'auto'
+    [ValidateSet('auto', 'zh-TW', 'zh-CN', 'en-US')][string]$Language = 'auto'
 )
 
 $ErrorActionPreference = 'Stop'
-$script:ameChinese = $Language -eq 'zh-CN' -or ($Language -eq 'auto' -and
+$script:ameChinese = $Language -in @('zh-TW', 'zh-CN') -or ($Language -eq 'auto' -and
     [Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -eq 'zh')
 function Get-InstallerText([string]$Chinese, [string]$English) {
     if ($script:ameChinese) { return $Chinese }
@@ -29,7 +29,7 @@ $install = [IO.Path]::GetFullPath((Join-Path $env:PUBLIC 'AMExclusive'))
 $expected = [IO.Path]::GetFullPath((Join-Path $env:PUBLIC 'AMExclusive'))
 if ($install -ne $expected -or -not $install.StartsWith([IO.Path]::GetFullPath($env:PUBLIC),
                                                         [StringComparison]::OrdinalIgnoreCase)) {
-    throw (Get-InstallerText "拒绝使用不安全的卸载路径：$install" "Refusing unsafe uninstall path: $install")
+    throw (Get-InstallerText "拒絕使用不安全的解除安裝路徑：$install" "Refusing unsafe uninstall path: $install")
 }
 
 function Get-SessionProcess([string]$Name) {
@@ -57,7 +57,7 @@ function Stop-AppleMusicRuntime {
 function Assert-SessionUser {
     $currentSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
     $shellSessionId = (Get-Process -Id $PID).SessionId
-    $unknown = Get-InstallerText '无法验证当前桌面用户。请从使用 Apple Music 的用户桌面重试；安装和卸载尚未修改任何文件或注册。' 'Cannot verify the current desktop user. Retry from the desktop of the account using Apple Music; no installation files or registrations have been changed.'
+    $unknown = Get-InstallerText '無法驗證目前的桌面使用者。請從使用 Apple Music 的使用者桌面重試；安裝與解除安裝尚未修改任何檔案或登錄項目。' 'Cannot verify the current desktop user. Retry from the desktop of the account using Apple Music; no installation files or registrations have been changed.'
     try {
         $shells = @(Get-CimInstance Win32_Process -Filter "Name = 'explorer.exe' AND SessionId = $shellSessionId" -ErrorAction Stop)
         if ($shells.Count -eq 0) { throw $unknown }
@@ -66,11 +66,11 @@ function Assert-SessionUser {
             if (-not $owner -or $owner.ReturnValue -ne 0 -or -not $owner.Sid) { throw $unknown }
             $ownerSid = (New-Object Security.Principal.SecurityIdentifier -ArgumentList $owner.Sid).Value
             if ($ownerSid -ne $currentSid) {
-                throw (Get-InstallerText '运行账户与当前桌面用户不同。请从使用 Apple Music 的账户直接运行，不要使用其他账户提升权限。' 'The running account differs from the desktop user. Run directly from the account using Apple Music without elevation to a different account.')
+                throw (Get-InstallerText '執行帳戶與目前的桌面使用者不同。請從使用 Apple Music 的帳戶直接執行，不要使用其他帳戶提升權限。' 'The running account differs from the desktop user. Run directly from the account using Apple Music without elevation to a different account.')
             }
         }
     } catch {
-        if ($_.Exception.Message -match '运行账户|running account') { throw }
+        if ($_.Exception.Message -match '執行帳戶|running account') { throw }
         throw $unknown
     }
 }
@@ -120,7 +120,7 @@ $result = [pscustomobject]@{
 }
 if (-not $result.ScheduledTaskRemoved -or -not $result.LoginAutostartRemoved -or
     -not $result.AppsEntryRemoved -or -not $result.DirectoryRemoved) {
-    throw (Get-InstallerText '卸载验证失败：仍有注册项或文件残留。' 'Uninstall verification failed: registration or files remain.')
+    throw (Get-InstallerText '解除安裝驗證失敗：仍有登錄項目或檔案殘留。' 'Uninstall verification failed: registration or files remain.')
 }
 $result
 Write-ProgressMilestone 100 'complete'

@@ -23,7 +23,7 @@ BEGIN
       VALUE "ProductVersion", "@PROJECT_VERSION@.0\0"
       VALUE "LegalCopyright", "Copyright (c) AMExclusive contributors. MIT License.\0"
     END
-    BLOCK "080404B0"
+    BLOCK "040404B0"
     BEGIN
       VALUE "CompanyName", "AMExclusive\0"
       VALUE "FileDescription", "@AM_FILE_DESCRIPTION_ZH@\0"
@@ -32,11 +32,11 @@ BEGIN
       VALUE "OriginalFilename", "@AM_FILE_NAME@\0"
       VALUE "ProductName", "AMExclusive\0"
       VALUE "ProductVersion", "@PROJECT_VERSION@.0\0"
-      VALUE "LegalCopyright", "版权所有 (c) AMExclusive 贡献者。MIT 许可证。\0"
+      VALUE "LegalCopyright", "版權所有 (c) AMExclusive 貢獻者。MIT 授權條款。\0"
     END
   END
   BLOCK "VarFileInfo"
   BEGIN
-    VALUE "Translation", 0x0409, 1200, 0x0804, 1200
+    VALUE "Translation", 0x0409, 1200, 0x0404, 1200
   END
 END

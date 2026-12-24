@@ -4,11 +4,11 @@ param(
     [string]$InstallDirectory = (Join-Path $env:PUBLIC 'AMExclusive'),
     [switch]$NoRestart,
     [switch]$EmitProgress,
-    [ValidateSet('auto', 'zh-CN', 'en-US')][string]$Language = 'auto'
+    [ValidateSet('auto', 'zh-TW', 'zh-CN', 'en-US')][string]$Language = 'auto'
 )
 
 $ErrorActionPreference = 'Stop'
-$script:ameChinese = $Language -eq 'zh-CN' -or ($Language -eq 'auto' -and
+$script:ameChinese = $Language -in @('zh-TW', 'zh-CN') -or ($Language -eq 'auto' -and
     [Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -eq 'zh')
 function Get-InstallerText([string]$Chinese, [string]$English) {
     if ($script:ameChinese) { return $Chinese }
@@ -44,7 +44,7 @@ function Resolve-ReleaseDirectory([string]$Requested) {
     if ($Requested) {
         $resolved = [IO.Path]::GetFullPath($Requested)
         if (-not (Test-Path -LiteralPath (Join-Path $resolved 'am-exclusive-broker.exe') -PathType Leaf)) {
-            throw (Get-InstallerText "此目录中未找到发布文件：$resolved" "Release payload not found in: $resolved")
+            throw (Get-InstallerText "此目錄中找不到發布檔案：$resolved" "Release payload not found in: $resolved")
         }
         return $resolved
     }
@@ -61,7 +61,7 @@ function Resolve-ReleaseDirectory([string]$Requested) {
             return $resolved
         }
     }
-    throw (Get-InstallerText '找不到发布文件，请通过 -SourceDirectory 指定目录。' 'Could not locate a Release payload. Pass -SourceDirectory explicitly.')
+    throw (Get-InstallerText '找不到發布檔案，請透過 -SourceDirectory 指定目錄。' 'Could not locate a Release payload. Pass -SourceDirectory explicitly.')
 }
 
 function Stop-AppleMusicRuntime {
@@ -76,7 +76,7 @@ function Stop-AppleMusicRuntime {
         $processes | Wait-Process -Timeout 5 -ErrorAction Stop
         if (Get-Process $name -ErrorAction SilentlyContinue |
                 Where-Object { $_.SessionId -eq $sessionId }) {
-            throw (Get-InstallerText "运行进程未停止：$name" "Runtime did not stop: $name")
+            throw (Get-InstallerText "執行中的處理程序未停止：$name" "Runtime did not stop: $name")
         }
     }
 }
@@ -94,7 +94,7 @@ function Start-AppleMusic([string]$Aumid) {
 function Assert-SessionUser {
     $currentSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
     $shellSessionId = (Get-Process -Id $PID).SessionId
-    $unknown = Get-InstallerText '无法验证当前桌面用户。请从使用 Apple Music 的用户桌面重试；安装和卸载尚未修改任何文件或注册。' 'Cannot verify the current desktop user. Retry from the desktop of the account using Apple Music; no installation files or registrations have been changed.'
+    $unknown = Get-InstallerText '無法驗證目前的桌面使用者。請從使用 Apple Music 的使用者桌面重試；安裝與解除安裝尚未修改任何檔案或登錄項目。' 'Cannot verify the current desktop user. Retry from the desktop of the account using Apple Music; no installation files or registrations have been changed.'
     try {
         $shells = @(Get-CimInstance Win32_Process -Filter "Name = 'explorer.exe' AND SessionId = $shellSessionId" -ErrorAction Stop)
         if ($shells.Count -eq 0) { throw $unknown }
@@ -103,11 +103,11 @@ function Assert-SessionUser {
             if (-not $owner -or $owner.ReturnValue -ne 0 -or -not $owner.Sid) { throw $unknown }
             $ownerSid = (New-Object Security.Principal.SecurityIdentifier -ArgumentList $owner.Sid).Value
             if ($ownerSid -ne $currentSid) {
-                throw (Get-InstallerText '运行账户与当前桌面用户不同。请从使用 Apple Music 的账户直接运行，不要使用其他账户提升权限。' 'The running account differs from the desktop user. Run directly from the account using Apple Music without elevation to a different account.')
+                throw (Get-InstallerText '執行帳戶與目前的桌面使用者不同。請從使用 Apple Music 的帳戶直接執行，不要使用其他帳戶提升權限。' 'The running account differs from the desktop user. Run directly from the account using Apple Music without elevation to a different account.')
             }
         }
     } catch {
-        if ($_.Exception.Message -match '运行账户|running account') { throw }
+        if ($_.Exception.Message -match '執行帳戶|running account') { throw }
         throw $unknown
     }
 }
@@ -116,7 +116,7 @@ $source = Resolve-ReleaseDirectory $SourceDirectory
 $install = [IO.Path]::GetFullPath($InstallDirectory)
 $expectedInstall = [IO.Path]::GetFullPath((Join-Path $env:PUBLIC 'AMExclusive'))
 if ($install -ne $expectedInstall) {
-    throw (Get-InstallerText "拒绝使用非预期的安装目录：$install" "Refusing unexpected install directory: $install")
+    throw (Get-InstallerText "拒絕使用非預期的安裝目錄：$install" "Refusing unexpected install directory: $install")
 }
 $package = Get-AppxPackage -Name AppleInc.AppleMusicWin -ErrorAction Stop
 $appleMusic = Join-Path $package.InstallLocation 'AppleMusic.exe'
@@ -133,25 +133,25 @@ $payloadFiles = @(
 foreach ($name in $payloadFiles) {
     $candidate = Join-Path $source $name
     if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) {
-        throw (Get-InstallerText "缺少发布文件：$candidate" "Missing release artifact: $candidate")
+        throw (Get-InstallerText "缺少發布檔案：$candidate" "Missing release artifact: $candidate")
     }
 }
 $installerScripts = @('Register-Companion.ps1', 'Uninstall-Mod.ps1', 'Uninstall.cmd')
 foreach ($script in $installerScripts) {
     if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $script) -PathType Leaf)) {
-        throw (Get-InstallerText "缺少安装支持文件：$script" "Missing installer support file: $script")
+        throw (Get-InstallerText "缺少安裝支援檔案：$script" "Missing installer support file: $script")
     }
 }
 $licenseSource = @(
     (Join-Path $PSScriptRoot 'LICENSE'),
     (Join-Path $PSScriptRoot '..\..\LICENSE')
 ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
-if (-not $licenseSource) { throw (Get-InstallerText '缺少 MIT LICENSE 许可证文件。' 'Missing MIT LICENSE file.') }
+if (-not $licenseSource) { throw (Get-InstallerText '缺少 MIT LICENSE 授權條款檔案。' 'Missing MIT LICENSE file.') }
 $thirdPartyNoticeSource = @(
     (Join-Path $PSScriptRoot 'THIRD_PARTY_NOTICES.md'),
     (Join-Path $PSScriptRoot '..\..\THIRD_PARTY_NOTICES.md')
 ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
-if (-not $thirdPartyNoticeSource) { throw (Get-InstallerText '缺少 THIRD_PARTY_NOTICES.md 文件。' 'Missing THIRD_PARTY_NOTICES.md file.') }
+if (-not $thirdPartyNoticeSource) { throw (Get-InstallerText '缺少 THIRD_PARTY_NOTICES.md 檔案。' 'Missing THIRD_PARTY_NOTICES.md file.') }
 
 Write-ProgressMilestone 22 'validated'
 
@@ -163,7 +163,7 @@ foreach ($name in $installerScripts) { $expectedHashes[$name] = Get-Sha256Hex (J
 $expectedHashes['LICENSE'] = Get-Sha256Hex $licenseSource
 $expectedHashes['THIRD_PARTY_NOTICES.md'] = Get-Sha256Hex $thirdPartyNoticeSource
 $installedVersion = (Get-Item -LiteralPath (Join-Path $source 'am-exclusive-broker.exe')).VersionInfo.ProductVersion
-if (-not $installedVersion) { throw (Get-InstallerText '伴生程序发布文件缺少产品版本信息。' 'Release broker is missing product version metadata.') }
+if (-not $installedVersion) { throw (Get-InstallerText '伴生程式發布檔案缺少產品版本資訊。' 'Release broker is missing product version metadata.') }
 
 $wasRunning = [bool](Get-Process AppleMusic -ErrorAction SilentlyContinue |
     Where-Object { $_.SessionId -eq (Get-Process -Id $PID).SessionId })
@@ -213,13 +213,13 @@ $userSid = [Security.Principal.WindowsIdentity]::GetCurrent().User
     "*$($userSid.Value):(OI)(CI)(F)" `
     '*S-1-5-18:(OI)(CI)(F)' `
     '*S-1-15-2-1:(OI)(CI)(RX)' | Out-Null
-if ($LASTEXITCODE -ne 0) { throw (Get-InstallerText "设置安装目录权限失败：icacls 退出码 $LASTEXITCODE" "Failed to secure install directory: icacls exit $LASTEXITCODE") }
+if ($LASTEXITCODE -ne 0) { throw (Get-InstallerText "設定安裝目錄權限失敗：icacls 結束代碼 $LASTEXITCODE" "Failed to secure install directory: icacls exit $LASTEXITCODE") }
 Write-ProgressMilestone 40 'secure_install'
 
 foreach ($name in $payloadFiles) {
     $destination = Join-Path $install $name
     Copy-Item -LiteralPath (Join-Path $source $name) -Destination $destination -Force
-    if ((Get-Sha256Hex $destination) -ne $expectedHashes[$name]) { throw (Get-InstallerText "发布文件验证失败：$name" "Payload verification failed: $name") }
+    if ((Get-Sha256Hex $destination) -ne $expectedHashes[$name]) { throw (Get-InstallerText "發布檔案驗證失敗：$name" "Payload verification failed: $name") }
 }
 if ($preservedMode) {
     $iniPath = Join-Path $install 'am-exclusive.ini'
@@ -295,21 +295,21 @@ New-ItemProperty -Path $uninstallKey -Name EstimatedSize -Value $estimatedKb -Pr
 
 Write-ProgressMilestone 94 'verify_result'
 $savedManifest = ConvertFrom-Json -InputObject ([IO.File]::ReadAllText((Join-Path $install 'installed-manifest.json')))
-if ($savedManifest.Count -ne $manifestFiles.Count) { throw (Get-InstallerText '安装清单验证失败。' 'Installed manifest verification failed.') }
+if ($savedManifest.Count -ne $manifestFiles.Count) { throw (Get-InstallerText '安裝清單驗證失敗。' 'Installed manifest verification failed.') }
 foreach ($name in $manifestFiles) {
     $entries = @($savedManifest | Where-Object { $_.File -ceq $name })
     $item = Get-Item -LiteralPath (Join-Path $install $name)
     if ($entries.Count -ne 1 -or $entries[0].Length -ne $item.Length -or
         $entries[0].SHA256 -ne $expectedHashes[$name] -or
         (Get-Sha256Hex $item.FullName) -ne $expectedHashes[$name]) {
-        throw (Get-InstallerText "最终安装文件验证失败：$name" "Final installed file verification failed: $name")
+        throw (Get-InstallerText "最終安裝檔案驗證失敗：$name" "Final installed file verification failed: $name")
     }
 }
 $savedEntry = Get-ItemProperty -LiteralPath $uninstallKey
 if ($savedEntry.DisplayName -ne 'AMExclusive' -or $savedEntry.DisplayVersion -ne $installedVersion -or
     $savedEntry.InstallLocation -ne $install -or $savedEntry.UninstallString -ne $uninstallString -or
     $savedEntry.QuietUninstallString -ne ($uninstallString + ' -NoRestart')) {
-    throw (Get-InstallerText '卸载注册信息验证失败。' 'Uninstall registration verification failed.')
+    throw (Get-InstallerText '解除安裝登錄資訊驗證失敗。' 'Uninstall registration verification failed.')
 }
 
 $restartRequested = $false
@@ -325,8 +325,8 @@ Write-ProgressMilestone 96 'restart_apple_music'
     AppleMusicVersion = $version
     CompanionTask = $registration.TaskName
     CompanionLifetime = $registration.Lifetime
-    AutoStart = Get-InstallerText '仅随 Apple Music 启动，不随登录自动启动' 'Apple Music AppModel launch only; no login autostart'
-    Uninstall = Get-InstallerText 'Windows 设置 > 应用 > 已安装的应用 > AMExclusive，或双击安装目录中的 Uninstall.cmd' 'Windows Settings > Apps > Installed apps > AMExclusive, or double-click Uninstall.cmd in the install folder'
+    AutoStart = Get-InstallerText '僅隨 Apple Music 啟動，不隨登入自動啟動' 'Apple Music AppModel launch only; no login autostart'
+    Uninstall = Get-InstallerText 'Windows 設定 > 應用程式 > 已安裝的應用程式 > AMExclusive，或連按兩下安裝目錄中的 Uninstall.cmd' 'Windows Settings > Apps > Installed apps > AMExclusive, or double-click Uninstall.cmd in the install folder'
     AppleMusicRestartRequested = $restartRequested
     Verified = $true
 }

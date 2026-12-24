@@ -251,62 +251,62 @@ void ShowErrorDialogAsync(ErrorCategory error, HRESULT result,
         const wchar_t* reason{};
         switch (error) {
         case ErrorCategory::UnsupportedLocalInt32:
-            reason = chinese ? L"不支持本地 32 位整数音频。"
+            reason = chinese ? L"不支援本機 32 位元整數音訊。"
                              : L"Local 32-bit integer audio is not supported.";
             break;
         case ErrorCategory::BitPerfectFormatUnavailable:
-            reason = chinese ? L"DAC 不支持当前音源格式。"
+            reason = chinese ? L"DAC 不支援目前的音源格式。"
                              : L"The DAC does not support the current source format.";
             break;
         case ErrorCategory::ExclusiveFormatUnavailable:
-            reason = chinese ? L"尝试兼容格式转换后，仍未找到设备支持的 WASAPI 独占输出格式。"
+            reason = chinese ? L"嘗試相容格式轉換後，仍找不到裝置支援的 WASAPI 獨佔輸出格式。"
                              : L"No supported WASAPI exclusive format was found after sample-rate and bit-depth conversion.";
             break;
         case ErrorCategory::FormatUnsupported:
-            reason = chinese ? L"声卡驱动拒绝了当前独占格式。"
+            reason = chinese ? L"音效卡驅動程式拒絕了目前的獨佔格式。"
                              : L"The audio driver rejected the current exclusive format.";
             break;
         case ErrorCategory::ExclusiveNotAllowed:
-            reason = chinese ? L"当前播放设备未允许应用使用独占模式。"
+            reason = chinese ? L"目前的播放裝置未允許應用程式使用獨佔模式。"
                              : L"Exclusive mode is disabled for the current playback device.";
             break;
         case ErrorCategory::DeviceInUse:
-            reason = chinese ? L"当前播放设备正被其他程序独占。"
+            reason = chinese ? L"目前的播放裝置正被其他程式獨佔使用。"
                              : L"The current playback device is in exclusive use by another app.";
             break;
         case ErrorCategory::DeviceChanged:
         case ErrorCategory::DeviceInvalidated:
-            reason = chinese ? L"播放设备已变化或不可用。"
+            reason = chinese ? L"播放裝置已變更或無法使用。"
                              : L"The playback device changed or is unavailable.";
             break;
         case ErrorCategory::EndpointUnavailable:
-            reason = chinese ? L"当前默认播放设备不可用。"
+            reason = chinese ? L"目前的預設播放裝置無法使用。"
                              : L"The current default playback device is unavailable.";
             break;
         case ErrorCategory::AudioServiceUnavailable:
-            reason = chinese ? L"Windows 音频服务当前不可用。"
+            reason = chinese ? L"Windows 音訊服務目前無法使用。"
                              : L"The Windows Audio service is currently unavailable.";
             break;
         case ErrorCategory::BufferSizeNotAligned:
-            reason = chinese ? L"声卡驱动不支持当前硬件缓冲区。"
+            reason = chinese ? L"音效卡驅動程式不支援目前的硬體緩衝區。"
                              : L"The audio driver does not support the current hardware buffer.";
             break;
         case ErrorCategory::Timeout:
-            reason = chinese ? L"独占设备已启动，但 Apple Music 未继续提交音频。"
+            reason = chinese ? L"獨佔裝置已啟動，但 Apple Music 未繼續傳送音訊。"
                              : L"The exclusive device started, but Apple Music stopped submitting audio.";
             break;
         case ErrorCategory::EndpointDrainTimeout:
-            reason = chinese ? L"等待播放设备完成歌曲尾部播放时超时。请重试歌曲。"
+            reason = chinese ? L"等待播放裝置完成歌曲結尾播放時逾時。請重試歌曲。"
                              : L"Timed out waiting for the playback device to finish the track tail. Retry the song.";
             break;
         case ErrorCategory::HookLoadFailed:
             reason = chinese
-                ? L"独占音频组件（am-exclusive-hook.dll）缺失或无法加载。请检查杀毒软件隔离区，再运行 AMExclusive-Setup.exe 修复安装。"
+                ? L"獨佔音訊元件（am-exclusive-hook.dll）遺失或無法載入。請檢查防毒軟體隔離區，再執行 AMExclusive-Setup.exe 修復安裝。"
                 : L"The exclusive audio component (am-exclusive-hook.dll) is missing or could not be loaded. Check antivirus quarantine, then run AMExclusive-Setup.exe to repair the installation.";
             break;
         case ErrorCategory::ProtocolVersionMismatch:
             reason = chinese
-                ? L"独占音频组件版本不一致。请修复安装后重启 Apple Music。"
+                ? L"獨佔音訊元件版本不一致。請修復安裝後重新啟動 Apple Music。"
                 : L"The exclusive audio components have incompatible versions. Repair the installation and restart Apple Music.";
             break;
         case ErrorCategory::PipeUnavailable:
@@ -314,37 +314,37 @@ void ShowErrorDialogAsync(ErrorCategory error, HRESULT result,
         case ErrorCategory::AgentNotFound:
         case ErrorCategory::AgentExited:
         case ErrorCategory::AgentNotOwner:
-            reason = chinese ? L"独占音频组件意外断开或未能启动。"
+            reason = chinese ? L"獨佔音訊元件意外中斷連線或無法啟動。"
                              : L"The exclusive audio component disconnected or could not start.";
             break;
         case ErrorCategory::AccessDenied:
-            reason = chinese ? L"Windows 拒绝了独占音频组件所需的访问权限。"
+            reason = chinese ? L"Windows 拒絕了獨佔音訊元件所需的存取權限。"
                              : L"Windows denied access required by the exclusive audio component.";
             break;
         default:
-            reason = chinese ? L"初始化或输出独占音频时发生错误。"
+            reason = chinese ? L"初始化或輸出獨佔音訊時發生錯誤。"
                              : L"An error occurred while initializing or rendering exclusive audio.";
             break;
         }
         std::wstring text = reason;
         if (FAILED(result)) {
             std::wostringstream code;
-            code << L"\n\n" << (chinese ? L"错误代码：0x" : L"Error code: 0x")
+            code << L"\n\n" << (chinese ? L"錯誤代碼：0x" : L"Error code: 0x")
                  << std::uppercase << std::hex << std::setw(8) << std::setfill(L'0')
                  << static_cast<std::uint32_t>(result);
             text += code.str();
         }
         if (playbackFailure) text += chinese
-            ? L"\n\n本次音频输出已停止；独占模式保持开启。请选择或重试歌曲。"
+            ? L"\n\n本次音訊輸出已停止；獨佔模式仍保持開啟。請選擇或重試歌曲。"
             : L"\n\nThis audio output stopped; Exclusive mode remains enabled. Select or retry a song.";
         const wchar_t* title = L"AMExclusive";
         const wchar_t* mainInstruction =
             (error == ErrorCategory::UnsupportedLocalInt32 ||
              error == ErrorCategory::BitPerfectFormatUnavailable ||
              error == ErrorCategory::ExclusiveFormatUnavailable)
-            ? (chinese ? L"无法播放" : L"Unable to play")
-            : (chinese ? L"独占输出失败" : L"Exclusive output failed");
-        const wchar_t* button = chinese ? L"确定" : L"OK";
+            ? (chinese ? L"無法播放" : L"Unable to play")
+            : (chinese ? L"獨佔輸出失敗" : L"Exclusive output failed");
+        const wchar_t* button = chinese ? L"確定" : L"OK";
         TASKDIALOG_BUTTON buttons[]{{IDOK, button}};
         TASKDIALOGCONFIG dialog{};
         dialog.cbSize = sizeof(dialog);
